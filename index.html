@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+  <head>
+    <title>All-in-One App</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        text-align: center;
+        margin-top: 50px;
+      }
+      input {
+        padding: 8px;
+      }
+      button {
+        margin: 5px;
+        padding: 6px 10px;
+      }
+      li {
+        list-style: none;
+        margin: 8px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>To-Do App</h1>
+
+    <input id="taskInput" placeholder="Enter task" />
+    <button onclick="addTask()">Add</button>
+
+    <br /><br />
+
+    <button onclick="filterTasks('all')">All</button>
+    <button onclick="filterTasks('active')">Active</button>
+    <button onclick="filterTasks('completed')">Completed</button>
+
+    <ul id="list"></ul>
+
+    <script>
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      let filter = "all";
+
+      function save() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        render();
+      }
+
+      function addTask() {
+        let input = document.getElementById("taskInput");
+        if (!input.value) return;
+
+        tasks.push({ id: Date.now(), text: input.value, done: false });
+        input.value = "";
+        save();
+      }
+
+      function toggle(id) {
+        tasks = tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+        save();
+      }
+
+      function del(id) {
+        tasks = tasks.filter((t) => t.id !== id);
+        save();
+      }
+
+      function filterTasks(type) {
+        filter = type;
+        render();
+      }
+
+      function render() {
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        let data = tasks;
+
+        if (filter === "active") data = tasks.filter((t) => !t.done);
+        if (filter === "completed") data = tasks.filter((t) => t.done);
+
+        data.forEach((t) => {
+          let li = document.createElement("li");
+          li.innerHTML = `
+      <span style="text-decoration:${t.done ? "line-through" : ""}">
+        ${t.text}
+      </span>
+      <button onclick="toggle(${t.id})">✔</button>
+      <button onclick="del(${t.id})">❌</button>
+    `;
+          list.appendChild(li);
+        });
+      }
+
+      render();
+    </script>
+  </body>
+</html>
